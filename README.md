@@ -4,7 +4,7 @@
 
 Design a cation composition by crystal structure and crystallographic site, enter the synthesis scale, and get the mass of each precursor — hydrated nitrate, chloride, acetate, alkoxide or any formula you type — together with the EDTA / citric acid / glycine quantities, for either the EDTA sol–gel route or the nitrate combustion route.
 
-- **Live demo:** https://darknessycx.github.io/Nitrate-Synthesis-Calculator-v1.2/
+- **Live demo:** https://darknessycx.github.io/Nitrate-Synthesis-Calculator-v1.0/
 - **Interface language:** Chinese (the calculator itself); documentation in English.
 - **Dependencies:** none. One `index.html`, no build step, no server, works offline from `file://`.
 
@@ -42,7 +42,7 @@ It is intended for research groups preparing perovskite, spinel and RP-type oxid
 
 - Per-row precursor formula, editable — change `·6H2O` to `·4H2O` and the molar mass follows.
 - **Any metal precursor** can be typed in, not only nitrates: `SnCl2·2H2O`, `TiCl4`, `Fe(OAc)3`, `ZrO(NO3)2·2H2O`, etc. The molar mass is parsed from the formula and displayed in the new **M** column.
-- **Precursor library** — every formula you type (or explicitly save) is stored per element in `localStorage`, offered as a dropdown in the formula field, reused automatically when the element is added, and still available after a reload. A dialog (「前驱体库」) lists saved formulas with their molar mass, can apply one to an existing row, delete entries, or bulk-save the whole table.
+- **Precursor library** — every formula you type (or explicitly save) is stored per element in `localStorage`, offered as a dropdown in the formula field, reused automatically when the element is added, and still available after a reload. A dialog (「前驱体库」) lists saved formulas with their molar mass, can apply one to an existing row, delete entries, or bulk-save the whole table. Each entry also remembers its **physical form** and, for liquids (aqueous solutions, alkoxides, acids…), the **density (g/mL)** plus an optional assay in wt%: when you fill such an entry into the table, the row is switched to 「溶液」 automatically and the density is carried in, so you do not have to retype ρ every session.
 - Formula parser supports nested parentheses, decimal subscripts (`La0.6…`), and hydrate notation with `·`, `•` or `*`.
 - **Solid reagents:** reagent purity (%) → "weigh this much".
 - **Solution reagents:** mass fraction (%) + density (g/mL) → solution mass **and** pipetting volume (e.g. 50 wt% Mn(NO₃)₂).
@@ -100,7 +100,7 @@ Automatic recognition from the product formula uses exact stoichiometry: A-site 
 
 | Route | Default molar ratio (metal : additive) | Notes |
 |---|---|---|
-| EDTA sol–gel | M : EDTA : citric acid = 1 : 1 : 2 | Ratios editable; EDTA free acid / disodium dihydrate selectable |
+| EDTA sol–gel | M : EDTA : citric acid = 1 : 1 : 2 | Ratios editable from the dedicated 「摩尔配比」 control in section 4 (or per-reagent in the table); EDTA free acid / disodium dihydrate selectable |
 | Nitrate combustion | M : glycine : citric acid = 1 : 2 : 1 | Ratios editable; glycine is the fuel, nitrate the oxidizer |
 
 Both ratios are **empirical laboratory defaults**, not automatically derived redox stoichiometries. The combustion route in particular is not redox-balanced by the calculator — it reproduces the ratio you specify. Adjust the numbers if your group uses a different fuel-to-oxidizer ratio.
@@ -233,6 +233,13 @@ Deployment: GitHub Pages serves `index.html` from the `main` branch.
 
 ## Version History
 
+**V1.3 — 2026-12-08**
+
+- Precursor library entries now store the **physical form** (solid / solution) and, for liquids, the **density** (g/mL) and an optional assay (wt%). Applying an entry — from the 「填入表格」 button, the formula datalist or an automatically filled new row — switches the row to 溶液 and pre-fills ρ, so a liquid precursor only has to be characterised once.
+- Library table gained a **form / density** column; the dialog gained 形态 / 密度 / 浓度 inputs. Switching an element to one with no library entry now falls back to a solid row, so a previous liquid density can no longer leak into a new element.
+- The M : EDTA : citric acid = 1 : 1 : 2 ratio (and the combustion route's 1 : 2 : 1) is now editable where it is stated: a dedicated 「摩尔配比」 row at the top of section 4 with one input per reagent, two-way synced with the per-mole column of the table, plus a 「恢复默认」 reset button.
+- Version badge updated to V1.3 (header, footer, browser title).
+
 **V1.2 — 2026-11-25**
 
 - Arbitrary metal precursors: any formula (chloride, acetate, alkoxide, oxynitrate…); molar mass shown in a new **M** column.
@@ -280,3 +287,5 @@ Released under the **MIT License**. See [LICENSE](LICENSE) for the full text.
 ## Disclaimer
 
 This software is a stoichiometry aid for research use. The authors give no warranty of fitness for a particular synthesis and accept no liability for experimental outcomes. Verify every number against your own reagents and protocol before weighing.
+
+> （注：部分内容由豆包 AI 生成）
