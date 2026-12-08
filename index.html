@@ -42,7 +42,7 @@
   .unit-inline{font-family:var(--mono);font-size:11.5px;color:var(--ink2);align-self:center;padding-left:2px}
   .table-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px}
   table{width:100%;border-collapse:collapse;font-size:12.5px}
-  #saltTable{min-width:960px}
+  #saltTable{min-width:912px}
   #auxTable{min-width:790px}
   thead th{font-size:11px;font-weight:650;color:var(--ink2);letter-spacing:.5px;text-align:left;padding:6px 6px 8px;border-bottom:1.5px solid var(--line2);white-space:nowrap}
   thead th.r{text-align:right}
@@ -250,21 +250,24 @@
             <table id="saltTable">
               <thead>
                 <tr>
-                  <th style="width:62px">元素</th>
-                  <th style="width:62px" id="siteTh">晶位</th>
-                  <th class="r" style="width:76px">占位比例</th>
-                  <th class="r" style="width:76px">氧化态</th>
-                  <th style="width:186px">金属前驱体化学式</th>
-                  <th class="r" style="width:74px">M</th>
-                  <th style="width:80px">形态</th>
-                  <th class="r" style="width:84px">纯度 / 浓度</th>
-                  <th class="r" style="width:68px">密度</th>
-                  <th class="r" style="width:118px">需称取</th>
+                  <th style="width:58px">元素</th>
+                  <th style="width:66px" id="siteTh">晶位</th>
+                  <th class="r" style="width:70px">占位比例</th>
+                  <th class="r" style="width:68px">氧化态</th>
+                  <th style="width:172px">金属前驱体化学式</th>
+                  <th class="r" style="width:72px">M</th>
+                  <th style="width:84px">形态</th>
+                  <th class="r" style="width:100px" title="固体按质量分数纯度 %，溶液按质量分数浓度 wt% 输入">纯度% / 浓度wt%</th>
+                  <th class="r" style="width:88px" title="溶液密度，单位 g/mL；体积 = 溶液质量 ÷ 密度">密度 g/mL</th>
+                  <th class="r" style="width:124px">需称取</th>
                   <th style="width:28px"></th>
                 </tr>
               </thead>
               <tbody id="saltBody"></tbody>
             </table>
+          </div>
+          <div class="unit-inline" id="saltFormNote" style="margin:8px 0 2px;display:block">
+            固体行按「纯度 %」实称；溶液行按「浓度 wt%」（质量分数）折算，移取体积 = 溶液质量 ÷ 密度（g/mL）。
           </div>
           <div class="btn-row">
             <select id="addElement" style="width:auto;min-width:130px"></select>
@@ -439,7 +442,7 @@
       <div id="libHint" class="lib-note" style="margin:12px 0 0;color:var(--teal);min-height:1.4em"></div>
       <table class="lib-table">
         <thead>
-          <tr><th style="width:64px">元素</th><th>前驱体化学式</th><th class="r" style="width:80px">M (g/mol)</th><th style="width:140px">形态 / 密度</th><th class="r" style="width:130px">操作</th></tr>
+          <tr><th style="width:64px">元素</th><th>前驱体化学式</th><th class="r" style="width:80px">M (g/mol)</th><th style="width:196px">形态 / 密度 / 浓度</th><th class="r" style="width:130px">操作</th></tr>
         </thead>
         <tbody id="libList"></tbody>
       </table>
@@ -529,6 +532,14 @@ function applyPrecursorMeta(row, entry){
   return changed;
 }
 
+/* 建一行：优先用库内前驱体，并把库里的形态 / 密度 / 浓度一并带出 */
+function libRow(el, ratio){
+  const entry = libEntryFor(el);
+  const row = newRow(el, entry ? entry.formula : (SALT_DEFAULTS[el] || ''), ratio);
+  if(entry) applyPrecursorMeta(row, entry);
+  return row;
+}
+
 function addPrecursor(el, formula, meta){
   el = String(el || '').trim();
   formula = String(formula || '').trim();
@@ -538,11 +549,17 @@ function addPrecursor(el, formula, meta){
   if(!p.ok) return { ok:false, msg:'化学式无法解析：' + p.error };
   if(!(p.counts[el] > 0)) return { ok:false, msg:'化学式中不含 ' + el + ' 原子' };
   const previous = (precursorLib[el] || []).filter(item => item.formula === formula)[0] || {};
-  const isSolution = meta && meta.form === 'solution';
-  const density = meta && Number(meta.density) > 0 ? Number(meta.density)
-    : (previous.density !== undefined && previous.density !== null ? previous.density : null);
-  const conc = meta && Number(meta.conc) > 0 && Number(meta.conc) <= 100 ? Number(meta.conc)
-    : (previous.conc !== undefined && previous.conc !== null ? previous.conc : null);
+  const explicit = !!(meta && meta.explicit);
+  const keep = previous.form ? previous : null;   // 非显式保存时沿用已有条目
+  const isSolution = explicit
+    ? !!(meta && meta.form === 'solution')
+    : (keep ? keep.form === 'solution' : !!(meta && meta.form === 'solution'));
+  const density = explicit
+    ? (meta && Number(meta.density) > 0 ? Number(meta.density) : null)
+    : (keep && Number(keep.density) > 0 ? Number(keep.density) : null);
+  const conc = explicit
+    ? (meta && Number(meta.conc) > 0 && Number(meta.conc) <= 100 ? Number(meta.conc) : null)
+    : (keep && Number(keep.conc) > 0 && Number(keep.conc) <= 100 ? Number(keep.conc) : null);
   precursorLib[el] = precursorLib[el] || [];
   precursorLib[el] = precursorLib[el].filter(item => item.formula !== formula);
   precursorLib[el].unshift({ formula, M:p.M, ts:Date.now(), form: isSolution ? 'solution' : 'solid', density, conc });
@@ -602,7 +619,9 @@ function renderLibList(){
   }
   body.innerHTML = entries.map(entry => {
     const formText = entry.form === 'solution'
-      ? '<span class="lib-form sol">溶液</span>' + (entry.density ? '<small>ρ ' + entry.density + ' g/mL</small>' : '')
+      ? '<span class="lib-form sol">溶液</span>' +
+        (entry.density ? '<small>ρ ' + entry.density + ' g/mL</small>' : '') +
+        (entry.conc ? '<small>' + entry.conc + ' wt%</small>' : '')
       : '<span class="lib-form">固体</span>';
     return '<tr>' +
       '<td>' + escapeHTML(entry.el) + '</td>' +
@@ -769,7 +788,7 @@ function adaptFromFormula(parsed, match){
   const elements = Object.keys(parsed.counts).filter(element => element !== 'O');
   const previousRows = new Map(st.rows.map(row => [row.el, row]));
   st.rows = elements.map(element => {
-    const row = previousRows.get(element) || newRow(element, SALT_DEFAULTS[element] || '', parsed.counts[element]);
+    const row = previousRows.get(element) || libRow(element, parsed.counts[element]);
     row.site = (previousRows.get(element) && previousRows.get(element).site) || defaultSite(element);
     row.ratio = parsed.counts[element];
     return row;
@@ -1288,7 +1307,20 @@ function buildSaltRow(r, idx){
     const formula = saltIn.value.trim();
     if(!formula) return;
     const parsed = parseFormula(formula);
-    if(parsed.ok && parsed.counts[r.el] > 0) addPrecursor(r.el, formula);
+    if(!parsed.ok || !(parsed.counts[r.el] > 0)) return;
+    const entry = (precursorLib[r.el] || []).filter(item => item.formula === formula)[0];
+    if(entry){
+      // 库里已有这个前驱体：只把它的形态 / 密度回填到当前行，绝不改写库里的记录
+      if(applyPrecursorMeta(r, entry)){
+        formIn.value = r.form;
+        purIn.value = r.form === 'solution' ? (r.conc || '') : (r.purity || '');
+        denIn.value = r.form === 'solution' ? (r.density || '') : '';
+        syncForm(r, formIn, purIn, denIn);
+        paint();
+      }
+    } else {
+      addPrecursor(r.el, formula, { form:r.form, density:r.density, conc:r.conc, explicit:true });
+    }
   });
   ratioIn.addEventListener('input', () => { r.ratio = Number(ratioIn.value) || 0; paint(); syncFormulaFromRows(); });
   oxidationIn.addEventListener('input', () => { r.oxidation = oxidationIn.value.trim() === '' ? null : Number(oxidationIn.value); r.autoOxidation = false; paint(); syncFormulaFromRows(); });
@@ -1619,7 +1651,7 @@ function setMethod(method){
 
 function applyPreset(key){
   const def = PRESETS[key];
-  st.rows = def.map(([el, ratio]) => newRow(el, SALT_DEFAULTS[el], ratio));
+  st.rows = def.map(([el, ratio]) => libRow(el, ratio));
   st.structure = key === 'La2NiO4' ? 'rp' : 'perovskite';
   st.rpN = 1;
   $('structure').value = st.structure;
@@ -1682,9 +1714,7 @@ function load(){
 }
 
 function addElementRow(el, site){
-  const entry = libEntryFor(el);
-  const row = newRow(el, entry ? entry.formula : (SALT_DEFAULTS[el] || ''), 1);
-  if(entry) applyPrecursorMeta(row, entry);
+  const row = libRow(el, 1);
   row.site = site === 'A' ? 'A' : 'B';
   st.rows.push(row);
   saltBody.appendChild(buildSaltRow(row));
@@ -1782,7 +1812,8 @@ function addElementRow(el, site){
     const result = addPrecursor($('libEl').value.trim(), $('libFormula').value.trim(), {
       form: libFormSel.value,
       density: libDensityIn.value,
-      conc: libConcIn.value
+      conc: libConcIn.value,
+      explicit: true
     });
     libHint.textContent = result.msg;
     if(result.ok){ $('libFormula').value = ''; $('libDensity').value = ''; $('libConc').value = ''; refreshPrecursorDatalists(); }
@@ -1871,7 +1902,7 @@ function addElementRow(el, site){
         const els = Object.keys(parsed.counts).filter(element => element !== 'O' && element in AW);
         if(els.length){
           st.rows = els.map(element => {
-            const row = st.rows.filter(item => item.el === element)[0] || newRow(element, libFormulaFor(element) || SALT_DEFAULTS[element] || '', 1);
+            const row = st.rows.filter(item => item.el === element)[0] || libRow(element, 1);
             row.ratio = parsed.counts[element];
             return row;
           });
@@ -1932,7 +1963,7 @@ function addElementRow(el, site){
       return;
     }
     // 未匹配标准计量：按化学式原样转为“其他氧化物（自由组成）”，不再强制 A/B 归一化
-    st.rows = els.map(e => newRow(e, libFormulaFor(e) || SALT_DEFAULTS[e] || '', p.counts[e]));
+    st.rows = els.map(e => libRow(e, p.counts[e]));
     st.structure = 'other';
     st.freeOxygen = p.counts.O || null;
     $('structure').value = 'other';
@@ -2023,3 +2054,4 @@ function addElementRow(el, site){
 </script>
 </body>
 </html>
+<!-- （注：内容由AI生成） -->
