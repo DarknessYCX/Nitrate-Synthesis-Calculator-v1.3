@@ -4,7 +4,7 @@
 
 Design a cation composition by crystal structure and crystallographic site, enter the synthesis scale, and get the mass of each precursor — hydrated nitrate, chloride, acetate, alkoxide or any formula you type — together with the EDTA / citric acid / glycine quantities, for either the EDTA sol–gel route or the nitrate combustion route.
 
-- **Live demo:** https://darknessycx.github.io/Nitrate-Synthesis-Calculator-v1.0/
+- **Live demo:** https://darknessycx.github.io/Nitrate-Synthesis-Calculator-v1.3/
 - **Interface language:** Chinese (the calculator itself); documentation in English.
 - **Dependencies:** none. One `index.html`, no build step, no server, works offline from `file://`.
 
@@ -221,13 +221,21 @@ Selecting **solution** for Mn(NO₃)₂·4H₂O with 50 wt% and ρ = 1.54 g/mL g
 ## Repository Structure
 
 ```
-Nitrate-Synthesis-Calculator-v1.0/
+Nitrate-Synthesis-Calculator-v1.3/
 ├── index.html    # the complete application (HTML + CSS + JS, no dependencies)
 ├── README.md
 └── LICENSE
 ```
 
 Deployment: GitHub Pages serves `index.html` from the `main` branch.
+
+**Verify the deployed build.** The version badge sits in the page header, in the footer and in the browser tab title. If the live page still shows an older number, the repository copy did not actually change — check the raw file first:
+
+```
+https://raw.githubusercontent.com/DarknessYCX/Nitrate-Synthesis-Calculator-v1.3/main/index.html
+```
+
+`grep` it for `<title>`; the GitHub Pages CDN then refreshes within a minute or two (open the URL with `?v=1.3` or press Ctrl/Cmd + Shift + R to bypass any local cache).
 
 ---
 
